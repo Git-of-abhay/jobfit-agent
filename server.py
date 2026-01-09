@@ -14,6 +14,7 @@ from agent.storage import connect, get_profile, project_root, save_document, sav
 
 ROOT = project_root()
 APP_DIR = ROOT / "app"
+MAX_REQUEST_BYTES = int(os.getenv("JOBFIT_MAX_REQUEST_BYTES", "1048576"))
 
 
 def load_dotenv() -> None:
@@ -98,6 +99,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if length > MAX_REQUEST_BYTES:
+            self._json({"error": "Request body is too large"}, status=413)
+            return {}
         if not length:
             return {}
         try:
@@ -109,6 +113,9 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(payload, indent=2).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -125,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
         content_type = mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
