@@ -8,6 +8,7 @@ const loading = document.querySelector("#loading");
 const results = document.querySelector("#results");
 const analysisNode = document.querySelector("#analysis");
 const searchQueries = document.querySelector("#searchQueries");
+const publicContacts = document.querySelector("#publicContacts");
 const emailPatterns = document.querySelector("#emailPatterns");
 const resumeDraft = document.querySelector("#resumeDraft");
 const emailDraft = document.querySelector("#emailDraft");
@@ -122,6 +123,18 @@ function renderPack(pack) {
   }
 
   searchQueries.innerHTML = "";
+  publicContacts.innerHTML = "";
+  if (pack.publicContacts && pack.publicContacts.length) {
+    for (const contact of pack.publicContacts) {
+      const li = document.createElement("li");
+      li.textContent = `${contact.name || "Public contact"} - ${contact.email}${contact.position ? ` (${contact.position})` : ""}`;
+      publicContacts.append(li);
+    }
+  } else {
+    const li = document.createElement("li");
+    li.textContent = "No verified public-contact API results configured. Use the search links below.";
+    publicContacts.append(li);
+  }
   for (const query of pack.employeeSearch) {
     const li = document.createElement("li");
     const link = document.createElement("a");
@@ -146,4 +159,3 @@ function renderPack(pack) {
 }
 
 boot();
-

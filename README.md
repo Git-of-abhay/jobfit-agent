@@ -7,6 +7,7 @@ JobFit Agent is a local-first web app that helps job seekers turn a pasted job d
 - exports the tailored resume draft as a PDF
 - drafts referral outreach email text
 - suggests public employee/recruiter search queries and email patterns to verify
+- optionally pulls public company email contacts through Hunter when `HUNTER_API_KEY` is configured
 - remembers the candidate resume/profile in SQLite after first setup
 
 The app runs without paid APIs. If `OPENAI_API_KEY` is set, it can use OpenAI's Responses API for stronger resume/email drafting. If no key is set, it uses deterministic local drafting.
@@ -80,7 +81,9 @@ Then open the server URL from your other device and enter the saved Profile ID.
 | `JOBFIT_PORT` | Defaults to `8765` |
 | `JOBFIT_DB` | Defaults to `jobfit.db` in the project folder |
 | `SERPAPI_KEY` | Reserved for future search integration |
-| `HUNTER_API_KEY` | Reserved for future email discovery integration |
+| `HUNTER_API_KEY` | Optional public company contact lookup through Hunter |
+
+When `HUNTER_API_KEY` is present, the app calls Hunter's public domain-search endpoint and returns a small list of public contacts when available. Always verify relevance and respect opt-out/privacy laws before emailing.
 
 ## Run tests
 
@@ -112,4 +115,3 @@ jobfit-agent/
 ## License
 
 MIT
-

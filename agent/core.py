@@ -116,6 +116,7 @@ def generate_application_pack(profile: dict[str, Any], jd: str) -> dict[str, Any
             analysis["company"], analysis["role"], analysis["keywords"]
         ),
         "emailPatterns": guess_email_patterns(analysis["company"]),
+        "publicContacts": find_public_contacts(analysis["company"], analysis["role"]),
     }
 
 
@@ -202,6 +203,47 @@ def guess_email_patterns(company: str) -> list[str]:
         f"careers@{domain}",
         f"jobs@{domain}",
     ]
+
+
+def find_public_contacts(company: str, role: str) -> list[dict[str, str]]:
+    """Return public contacts from Hunter when configured; otherwise stay offline."""
+    api_key = os.getenv("HUNTER_API_KEY")
+    if not api_key:
+        return []
+    domain = re.sub(r"[^a-z0-9]", "", company.lower())
+    if not domain:
+        return []
+    url = (
+        "https://api.hunter.io/v2/domain-search"
+        f"?domain={domain}.com&limit=10&api_key={api_key}"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return []
+    emails = payload.get("data", {}).get("emails", [])
+    role_terms = {part.lower() for part in re.findall(r"[a-zA-Z]{3,}", role)}
+    contacts: list[dict[str, str]] = []
+    for item in emails:
+        position = (item.get("position") or "").lower()
+        department = (item.get("department") or "").lower()
+        is_relevant = any(term in position or term in department for term in role_terms)
+        is_recruiter = any(term in position for term in ["recruit", "talent", "people", "hr"])
+        if is_relevant or is_recruiter or len(contacts) < 3:
+            contacts.append(
+                {
+                    "email": item.get("value", ""),
+                    "name": " ".join(
+                        part
+                        for part in [item.get("first_name", ""), item.get("last_name", "")]
+                        if part
+                    ),
+                    "position": item.get("position", ""),
+                    "source": "Hunter public domain search",
+                }
+            )
+    return [contact for contact in contacts if contact["email"]][:8]
 
 
 def _extract_company(text: str) -> str:
