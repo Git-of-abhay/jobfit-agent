@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JobFit Agent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>JobFit Agent</h1>
+        <p>Paste a JD, generate a truthful tailored resume draft, export PDF, and prepare referral outreach.</p>
+      </div>
+      <button id="resetProfile" class="ghost" type="button">Switch profile</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel" id="setupPanel">
+        <h2>First-time setup</h2>
+        <form id="profileForm" class="stack">
+          <div class="grid">
+            <label>
+              Name
+              <input name="name" autocomplete="name" required />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" autocomplete="email" />
+            </label>
+            <label>
+              Phone
+              <input name="phone" autocomplete="tel" />
+            </label>
+            <label>
+              LinkedIn
+              <input name="linkedin" placeholder="https://linkedin.com/in/..." />
+            </label>
+          </div>
+          <label>
+            Portfolio or GitHub
+            <input name="portfolio" placeholder="https://github.com/..." />
+          </label>
+          <label>
+            Original resume
+            <textarea name="resume" rows="14" required placeholder="Paste your real resume here. It is stored locally in SQLite and never overwritten by generated drafts."></textarea>
+          </label>
+          <button type="submit">Save resume profile</button>
+        </form>
+      </section>
+
+      <section class="panel hidden" id="agentPanel">
+        <div class="panelHeader">
+          <div>
+            <h2>Application workspace</h2>
+            <p id="profileStatus"></p>
+          </div>
+          <span class="pill">Original resume preserved</span>
+        </div>
+
+        <form id="jdForm" class="stack">
+          <label>
+            Job description
+            <textarea id="jd" rows="13" required placeholder="Paste the full JD here..."></textarea>
+          </label>
+          <button type="submit">Analyze JD and draft application</button>
+        </form>
+
+        <div id="loading" class="loading hidden">Working on the JD...</div>
+
+        <section id="results" class="results hidden">
+          <div class="resultGrid">
+            <article>
+              <h3>JD analysis</h3>
+              <dl id="analysis"></dl>
+            </article>
+            <article>
+              <h3>Employee search</h3>
+              <ul id="searchQueries"></ul>
+              <h4>Email patterns to verify</h4>
+              <ul id="emailPatterns"></ul>
+            </article>
+          </div>
+
+          <article>
+            <div class="editorHeader">
+              <h3>Tailored resume draft</h3>
+              <button id="downloadPdf" type="button">Download PDF</button>
+            </div>
+            <textarea id="resumeDraft" rows="22"></textarea>
+          </article>
+
+          <article>
+            <h3>Referral email draft</h3>
+            <textarea id="emailDraft" rows="12"></textarea>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
